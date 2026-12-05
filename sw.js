@@ -11,7 +11,7 @@
  * - BUILD_ID is stamped by BUILD-WEB.cmd; a new build gets a new cache and the
  *   old one is deleted once the new worker takes over.
  */
-const BUILD_ID = "1796496834011";
+const BUILD_ID = "1796497427129";
 const CACHE = `mb-${BUILD_ID}`;
 const CORE = [
   "./",
