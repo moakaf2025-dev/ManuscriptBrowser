@@ -11,7 +11,7 @@
  * - BUILD_ID is stamped by BUILD-WEB.cmd; a new build gets a new cache and the
  *   old one is deleted once the new worker takes over.
  */
-const BUILD_ID = "1796494726816";
+const BUILD_ID = "1796494726816b";
 const CACHE = `mb-${BUILD_ID}`;
 const CORE = [
   "./",
@@ -31,7 +31,9 @@ const CORE = [
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(CORE);
+    // "reload": bypass the browser's HTTP cache, so a new build never caches
+    // the previous build's index.html as its offline copy.
+    await cache.addAll(CORE.map((u) => new Request(u, { cache: "reload" })));
     // The hashed bundle files, as the build lists them.
     try {
       const res = await fetch("./asset-manifest.json", { cache: "no-store" });
@@ -63,7 +65,10 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        // "no-cache": always ask the server, never the browser's HTTP cache.
+        // A stale index.html (GitHub Pages caches it ~10 minutes) points at the
+        // previous build's script files, and those may no longer exist.
+        const fresh = await fetch(req, { cache: "no-cache" });
         const cache = await caches.open(CACHE);
         cache.put("./index.html", fresh.clone());
         return fresh;
